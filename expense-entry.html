@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker — Add Expense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent:       #FF5A5F;
+      --accent-light: #FFE9EA;
+      --accent-dark:  #D64045;
+      --ink:          #1A1A2E;
+      --ink-mid:      #5C5C7A;
+      --ink-faint:    #A0A0B8;
+      --surface:      #FFFFFF;
+      --bg:           #F4F4F8;
+      --border:       #E8E8F0;
+
+      --cat-food:     #FF9F43;
+      --cat-travel:   #54A0FF;
+      --cat-health:   #1DD1A1;
+      --cat-shopping: #FF6B6B;
+
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 26px;
+
+      --shadow-card: 0 2px 0 0 rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08);
+      --shadow-chip: 0 1px 4px rgba(0,0,0,.10);
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* ─── Phone Shell ───────────────────────────────────────────────────────── */
+    .phone {
+      width: 390px;
+      min-height: 844px;
+      background: var(--surface);
+      border-radius: 44px;
+      box-shadow:
+        0 0 0 10px #1A1A2E,
+        0 0 0 12px #2E2E4E,
+        0 32px 80px rgba(0,0,0,.35);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ─── Status Bar ────────────────────────────────────────────────────────── */
+    .status-bar {
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+    .status-bar .time { font-size: 15px; font-weight: 700; letter-spacing: -0.3px; }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+    .status-icons svg { width: 16px; height: 16px; fill: var(--ink); }
+
+    /* ─── Header ────────────────────────────────────────────────────────────── */
+    .header {
+      padding: 8px 24px 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .btn-back {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: none;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .btn-back svg { width: 18px; height: 18px; stroke: var(--ink); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.4px;
+    }
+
+    /* ─── Scroll Area ───────────────────────────────────────────────────────── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 20px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ─── Amount Hero ───────────────────────────────────────────────────────── */
+    .amount-card {
+      background: var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .amount-card::before {
+      content: '';
+      position: absolute;
+      top: -40px; right: -40px;
+      width: 180px; height: 180px;
+      background: rgba(255,255,255,.10);
+      border-radius: 50%;
+    }
+    .amount-card::after {
+      content: '';
+      position: absolute;
+      bottom: -60px; left: -20px;
+      width: 200px; height: 200px;
+      background: rgba(255,255,255,.06);
+      border-radius: 50%;
+    }
+    .amount-label {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.70);
+      margin-bottom: 10px;
+    }
+    .amount-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      position: relative; z-index: 1;
+    }
+    .amount-currency {
+      font-size: 28px;
+      font-weight: 700;
+      color: rgba(255,255,255,.80);
+      margin-top: 8px;
+    }
+    .amount-value {
+      font-size: 64px;
+      font-weight: 300;
+      color: #FFFFFF;
+      letter-spacing: -3px;
+      line-height: 1;
+    }
+    .amount-decimal {
+      font-size: 32px;
+      font-weight: 400;
+      color: rgba(255,255,255,.75);
+      margin-top: 18px;
+    }
+    .amount-hint {
+      font-size: 13px;
+      color: rgba(255,255,255,.55);
+      margin-top: 14px;
+      position: relative; z-index: 1;
+    }
+
+    /* ─── Section Labels ────────────────────────────────────────────────────── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    /* ─── Category Chips ────────────────────────────────────────────────────── */
+    .category-scroll {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .category-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .cat-icon {
+      width: 52px; height: 52px;
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+      box-shadow: var(--shadow-chip);
+      transition: transform .15s ease;
+    }
+    .cat-chip:active .cat-icon { transform: scale(.94); }
+    .cat-name {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-mid);
+    }
+
+    .cat-chip.active .cat-name { color: var(--ink); font-weight: 700; }
+    .cat-chip.active .cat-icon { box-shadow: 0 0 0 3px var(--accent), var(--shadow-chip); }
+
+    /* ─── Field Cards ───────────────────────────────────────────────────────── */
+    .field-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 18px;
+      gap: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .field-row:last-child { border-bottom: none; }
+
+    .field-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--accent-light);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .field-icon svg {
+      width: 17px; height: 17px;
+      stroke: var(--accent);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .field-content { flex: 1; min-width: 0; }
+    .field-content label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-faint);
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+    .field-value {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .field-value.placeholder { color: var(--ink-faint); font-weight: 400; }
+
+    .field-arrow svg {
+      width: 16px; height: 16px;
+      stroke: var(--ink-faint);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ─── Notes Field ───────────────────────────────────────────────────────── */
+    .notes-card {
+      background: var(--surface);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-card);
+      padding: 16px 18px;
+    }
+    .notes-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .notes-header .field-icon { margin: 0; }
+    .notes-header label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .notes-text {
+      font-size: 14px;
+      color: var(--ink-mid);
+      line-height: 1.6;
+      font-weight: 400;
+    }
+    .notes-text.placeholder { color: var(--ink-faint); }
+
+    /* ─── Attachments ───────────────────────────────────────────────────────── */
+    .attach-row {
+      display: flex;
+      gap: 10px;
+    }
+    .attach-thumb {
+      width: 64px; height: 64px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #FFE9EA 0%, #FFDFE0 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .attach-thumb::after {
+      content: '🧾';
+      font-size: 26px;
+    }
+    .attach-add {
+      width: 64px; height: 64px;
+      border-radius: var(--radius-sm);
+      border: 2px dashed var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .attach-add svg {
+      width: 22px; height: 22px;
+      stroke: var(--ink-faint);
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    /* ─── CTA Button ────────────────────────────────────────────────────────── */
+    .cta-wrap {
+      padding: 0 20px 36px;
+      flex-shrink: 0;
+    }
+    .btn-save {
+      width: 100%;
+      height: 58px;
+      background: var(--accent);
+      border: none;
+      border-radius: 18px;
+      font-family: 'Inter', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: .2px;
+      box-shadow: 0 4px 20px rgba(255, 90, 95, .45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .btn-save:active {
+      transform: scale(.97);
+      box-shadow: 0 2px 10px rgba(255, 90, 95, .35);
+    }
+    .btn-save svg {
+      width: 20px; height: 20px;
+      stroke: #fff;
+      fill: none;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ─── Home Indicator ────────────────────────────────────────────────────── */
+    .home-indicator {
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .home-indicator span {
+      width: 120px; height: 5px;
+      background: var(--ink);
+      border-radius: 3px;
+      opacity: .15;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── Phone Shell ──────────────────────────────────────────────────────── -->
+  <div class="phone">
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="status-icons">
+        <!-- Signal -->
+        <svg viewBox="0 0 24 24"><rect x="2" y="16" width="3" height="5" rx="1"/><rect x="7.5" y="11" width="3" height="10" rx="1"/><rect x="13" y="6" width="3" height="15" rx="1"/><rect x="18.5" y="1" width="3" height="20" rx="1"/></svg>
+        <!-- WiFi -->
+        <svg viewBox="0 0 24 24"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+        <!-- Battery -->
+        <svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="2" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="3.5" y="8.5" width="13" height="7" rx="1" fill="currentColor"/><path d="M20 10v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+      <button class="btn-back" aria-label="Go back">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <span class="header-title">New Expense</span>
+    </div>
+
+    <!-- Scroll Area -->
+    <div class="scroll-area">
+
+      <!-- Amount Hero -->
+      <div class="amount-card">
+        <p class="amount-label">Total Amount</p>
+        <div class="amount-row">
+          <span class="amount-currency">$</span>
+          <span class="amount-value">84</span>
+          <span class="amount-decimal">.50</span>
+        </div>
+        <p class="amount-hint">Tap to edit amount</p>
+      </div>
+
+      <!-- Category -->
+      <div>
+        <p class="section-label">Category</p>
+        <div class="category-scroll">
+          <div class="cat-chip active" role="button" aria-pressed="true">
+            <div class="cat-icon" style="background:#FFE4CC;">🍔</div>
+            <span class="cat-name">Food</span>
+          </div>
+          <div class="cat-chip" role="button" aria-pressed="false">
+            <div class="cat-icon" style="background:#DDEEFF;">✈️</div>
+            <span class="cat-name">Travel</span>
+          </div>
+          <div class="cat-chip" role="button" aria-pressed="false">
+            <div class="cat-icon" style="background:#D4F7EE;">💊</div>
+            <span class="cat-name">Health</span>
+          </div>
+          <div class="cat-chip" role="button" aria-pressed="false">
+            <div class="cat-icon" style="background:#FFE0E0;">🛍️</div>
+            <span class="cat-name">Shopping</span>
+          </div>
+          <div class="cat-chip" role="button" aria-pressed="false">
+            <div class="cat-icon" style="background:#EDE7FF;">🎬</div>
+            <span class="cat-name">Entertainment</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Details Fields -->
+      <div>
+        <p class="section-label">Details</p>
+        <div class="field-card">
+
+          <!-- Merchant -->
+          <div class="field-row">
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </div>
+            <div class="field-content">
+              <label>Merchant</label>
+              <div class="field-value">Shake Shack</div>
+            </div>
+            <div class="field-arrow">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div class="field-row">
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            </div>
+            <div class="field-content">
+              <label>Date</label>
+              <div class="field-value">Today, March 4</div>
+            </div>
+            <div class="field-arrow">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <!-- Payment -->
+          <div class="field-row">
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+            </div>
+            <div class="field-content">
+              <label>Payment Method</label>
+              <div class="field-value">Visa •••• 4291</div>
+            </div>
+            <div class="field-arrow">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+          <!-- Split -->
+          <div class="field-row">
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <div class="field-content">
+              <label>Split With</label>
+              <div class="field-value placeholder">Add people…</div>
+            </div>
+            <div class="field-arrow">
+              <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Notes -->
+      <div>
+        <p class="section-label">Notes</p>
+        <div class="notes-card">
+          <div class="notes-header">
+            <div class="field-icon">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <label>Note</label>
+          </div>
+          <p class="notes-text">Team lunch after the Q1 planning session. Burger + fries + two sodas.</p>
+        </div>
+      </div>
+
+      <!-- Attachments -->
+      <div>
+        <p class="section-label">Receipt</p>
+        <div class="attach-row">
+          <div class="attach-thumb" role="img" aria-label="Receipt thumbnail"></div>
+          <div class="attach-add" role="button" aria-label="Add attachment">
+            <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /scroll-area -->
+
+    <!-- CTA -->
+    <div class="cta-wrap">
+      <button class="btn-save">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        Save Expense
+      </button>
+    </div>
+
+    <!-- Home Indicator -->
+    <div class="home-indicator"><span></span></div>
+
+  </div><!-- /phone -->
+
+</body>
+</html>
